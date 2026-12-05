@@ -145,13 +145,14 @@ This project utilizes the SimRank algorithm for graph comparison. SimRank quanti
 In this step, two Map-Reduce jobs are implemented:
 
 (i) <ins>**Map-Reduce Job 1**</ins>:
-- Compares each node of the original graph piece with every node of the corresponding perturbed graph piece using the SimRank algorithm.
-- Outputs a file in the HDFS output directory with the best-matched perturbed node for every original node. If no good match is found, it assigns a dummy NodeObject with id = -1 and all other properties set to 0.
+- Compares each subgraph of the original graph piece with every subgraph of the corresponding perturbed graph using the SimRank algorithm.
+- Outputs a file in the HDFS output directory with entries as original node -> its best-matched perturbed node. If no good match is found, it assigns a dummy NodeObject with id = -1 and all other properties set to 0.
 - Populates the DTL (Discarded Traceability Links) and ATL (Accepted Traceability Links) scores of traceability links during the comparison process.
 
 (ii) <ins>**Map-Reduce Job 2**</ins>:
-- Processes the output from Job 1 along with data from the original graphs to categorize nodes as added, removed, or modified in a YAML file.
-- Compares modified and unperturbed edges and categorizes them into added, removed, or modified types in the output file.
+- After Job 1, node are classified as added, removed, or modified using Job 1's match results. 
+- Job 2 processes the output from Job 1 and runs in 2 passes. Pass 1 is over edges of all the original node and compares them against edges of its matched perturbed node (from job 1) and classifies them as potentially either as "Unperturbed", "Modified, Removed and Added", or "Removed".
+- Pass 2 is edges of all the perturbed node comparing it to the original node it was matched to to identify potentially "Added" edges.
 
 ---
 
